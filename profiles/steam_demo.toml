@@ -47,6 +47,11 @@ notes = """
 - hours_valid: how many hourly counts that day were usable (out of 24).
 - fct_game_daily: the same rows without names; dim_games: one row per game (name, genres as text, release_date,
   developer, publisher, first/last day in the top 100). Join on appid.
+- sale_lift: ONE ROW PER SALE - the table for "did the sale work / which sale worked best". sale_lift_pct is what
+  the sale added in percentage points: the game's change in its first sale week (lift_pct) minus the median change of
+  games not on sale on the same dates (control_change_pct), so weekends and the season are taken out. A few sales
+  have very large values (a game update can coincide with a sale): give the median alongside any average, and say
+  how many sales an answer rests on.
 - sale_effect: every sale whose start was seen, one row per sale per day from 7 days before its first discounted
   day to 14 after (days_from_sale_start: negative = before, 0 = first sale day). For "what happens to players when
   a sale starts": AVG(players_vs_baseline_pct) GROUP BY days_from_sale_start, on full_day rows. Few sales so far -
@@ -102,6 +107,15 @@ table = "dashboard_game_daily"
 date = "collected_on"
 unit = "%"
 aliases = ["sale effect", "lift", "players vs baseline", "השפעת מבצע", "עלייה בשחקנים"]
+
+[[metrics]]
+name = "Sale lift"
+definition = "What a sale added to daily players, in percentage points, net of games not on sale on the same dates (difference-in-differences), averaged over sales."
+sql = "AVG(sale_lift_pct)"
+table = "sale_lift"
+date = "sale_start"
+unit = "%"
+aliases = ["sale impact", "net sale effect", "did the sale work", "השפעת מבצע נטו", "הצלחת מבצע"]
 
 [[metrics]]
 name = "Data coverage"
